@@ -79,8 +79,8 @@ void exposeReports() {
 
   // DocClass(CollisionPathValidationReport)
   class_<CollisionPathValidationReport, CollisionPathValidationReportPtr_t,
-         bases<CollisionValidationReport> >("CollisionPathValidationReport",
-                                            DocClassDoc(), no_init)
+         bases<PathValidationReport> >("CollisionPathValidationReport",
+                                       DocClassDoc(), no_init)
       .def("__str__", &to_str<CollisionPathValidationReport>);
 }
 }  // namespace core
