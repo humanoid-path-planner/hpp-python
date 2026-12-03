@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - [core] Bind class configurationShooter::Gaussian.
 - [manipulation] Problem.pathValidation also sets the edge-validation factory
 - [problem_file] Build a planning problem from a problem file (TOML)
+- [problem_file] Validate configurations for collision by default
 - [core] Problem.addConfigValidation raises on an unknown type
 - [CMake] Set the install RPATH of the bindings, for relocatable installs (pip wheels)
 - [pyproject] Add pyproject.toml with the package metadata (description, authors, maintainers, project URLs)

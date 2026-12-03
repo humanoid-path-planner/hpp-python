@@ -70,7 +70,8 @@ Top-level keys:
   problem: steering_method, path_validation {type, tolerance, graph
       (default true: GraphPathValidation), factory (graph: edge factory
       also wrapped)}, path_projector {type: Progressive, step},
-      config_validations, config_projector {name, constraints, priorities},
+      config_validations (default [CollisionValidation]), config_projector
+      {name, constraints, priorities},
       parameters {name: value}
   init, goal: {joints: {joint: value}} over the neutral configuration or
       {config: [...]}, then optionally project_on: <state>, project: true
@@ -466,10 +467,9 @@ def load(spec):
         problem.setParameter(
             k, core.Parameter.create_bool(v) if isinstance(v, bool) else v
         )
-    if "config_validations" in p:
-        problem.clearConfigValidations()
-        for v in p["config_validations"]:
-            problem.addConfigValidation(v)
+    problem.clearConfigValidations()
+    for v in p.get("config_validations", ["CollisionValidation"]):
+        problem.addConfigValidation(v)
     for com, joints in spec.get("partial_coms", {}).items():
         problem.addPartialCom(com, joints)
     constraints = {}
