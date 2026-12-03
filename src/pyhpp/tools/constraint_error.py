@@ -1,5 +1,7 @@
 import numpy as np
 
+from pyhpp.core import ConfigProjector
+
 
 def describe_error(config_projector, q):
     """Compute constraint errors and map each component to its constraint.
@@ -52,3 +54,71 @@ def print_error(config_projector, q):
         pri = str(e["priority"]) if e["priority"] is not None else "-"
         ok = "yes" if e["satisfied"] else "NO"
         print(f"{e['name']:<50} {e['kind']:<10} {pri:<5} {e['norm']:>12.6e} {ok:>5}")
+
+
+def explain_target(graph, transition, q_rhs, q_start, shooter):
+    """Explain why graph.generateTargetConfig(transition, q_rhs, q_start) fails.
+
+    Returns None if it succeeds, otherwise a message: the (waypoint) transition
+    that fails, how many random starts succeed instead and the joints stopped on
+    a bound, or the constraints that cannot be satisfied together::
+
+        success, q, _ = graph.generateTargetConfig(transition, q_rhs, q_start)
+        if not success:
+            print(explain_target(graph, transition, q_rhs, q_start, shooter))
+
+    Level-set transitions always fail while the roadmap is empty, whatever the
+    message says.
+    """
+    steps = [transition]
+    if transition.isWaypointTransition():
+        steps = [transition.waypoint(i) for i in range(transition.nbWaypoints() + 1)]
+    for step in steps:
+        success, q, _ = graph.generateTargetConfig(step, q_rhs, q_start)
+        if not success:
+            break
+        q_rhs = q
+    else:
+        return None
+    projector = step.targetConstraint().configProjector()
+    projector.setRightHandSideFromConfig(q_rhs)
+    starts = [shooter.shoot() for _ in range(100)]
+    n = sum(projector.apply(s.copy()) for s in starts)
+    msg = f"{step.name()}: {n}/{len(starts)} random starts succeed"
+    if n == 0:
+        conflict = _conflicting_constraints(projector, graph.robot, q_rhs, starts)
+        if conflict:
+            return f"{msg}, cannot be satisfied together: {', '.join(conflict)}"
+        return f"{msg}, more iterations or a larger error threshold needed"
+    model = graph.robot.model()
+    # A joint locked on its bound is there in q_rhs too.
+    on_bound = (q <= model.lowerPositionLimit) | (q >= model.upperPositionLimit)
+    on_bound &= q != q_rhs
+    joints = [
+        model.names[j]
+        for j in range(1, model.njoints)
+        if on_bound[model.idx_qs[j] : model.idx_qs[j] + model.nqs[j]].any()
+    ]
+    return f"{msg}, joints on a bound: {', '.join(joints) or 'none'}"
+
+
+def _conflicting_constraints(projector, robot, q_rhs, starts):
+    """Leave out each constraint in turn if the others still fail from all starts."""
+
+    def feasible(constraints):
+        # The solver stops on steps below 1e-6: it may not reach a smaller error.
+        threshold = max(projector.errorThreshold(), 1e-5)
+        cp = ConfigProjector(robot, "", threshold, 10 * projector.maxIterations())
+        for c in constraints:
+            cp.add(c, 0)
+        cp.setRightHandSideFromConfig(q_rhs)
+        return any(cp.apply(s.copy()) for s in starts)
+
+    constraints = list(projector.numericalConstraints())
+    if feasible(constraints):
+        return []
+    for c in list(constraints):
+        rest = [d for d in constraints if d is not c]
+        if not feasible(rest):
+            constraints = rest
+    return [c.function().name() for c in constraints]
