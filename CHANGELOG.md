@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - [pyproject] Add pyproject.toml with the package metadata (description, authors, maintainers, project URLs)
 - [CI] Upload the pyhpp package with its stubs
 - [core] Fix the base class of CollisionPathValidationReport: reports of discretized path validations can be read
+- [manipulation] Bind Transition.targetConstraint
 
 ## [9.2.0] - 2026-10-29
 

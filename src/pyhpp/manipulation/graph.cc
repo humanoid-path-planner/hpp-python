@@ -1007,6 +1007,10 @@ PathValidationPtr_t PyWEdge::pathValidation() const {
   return obj->pathValidation();
 }
 
+hpp::core::ConstraintSetPtr_t PyWEdge::targetConstraint() const {
+  return obj->targetConstraint();
+}
+
 pyhpp::core::PyWPathValidationPtr_t PyWEdge::pyPathValidation() const {
   return std::make_shared<pyhpp::core::PathValidation>(obj->pathValidation());
 }
@@ -1368,6 +1372,8 @@ void exposeGraph() {
       .def("nbWaypoints", &PyWEdge::nbWaypoints, DocClassMethod(nbWaypoints))
       .def("waypoint", &PyWEdge::waypoint, DocClassMethod(waypoint))
       .def("nbWaypoints", &PyWEdge::nbWaypoints, DocClassMethod(nbWaypoints))
+      .def("targetConstraint", &PyWEdge::targetConstraint,
+           DocClassMethod(targetConstraint))
       .def("pathValidation", &PyWEdge::pyPathValidation,
            DocClassMethod(pathValidation))
       .def(self == self);

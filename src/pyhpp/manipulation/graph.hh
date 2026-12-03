@@ -76,6 +76,7 @@ struct PyWEdge {
   std::size_t nbWaypoints() const;
   std::size_t weight() const;
   PyWEdge waypoint(int index) const;
+  hpp::core::ConstraintSetPtr_t targetConstraint() const;
   PathValidationPtr_t pathValidation() const;
   pyhpp::core::PyWPathValidationPtr_t pyPathValidation() const;
   bool operator==(const PyWEdge& other) const;
