@@ -874,6 +874,13 @@ boost::python::tuple PyWGraph::generateTargetConfig(PyWEdgePtr_t transition,
                                                     ConfigurationIn_t q_rhs,
                                                     ConfigurationIn_t input) {
   using namespace hpp::manipulation;
+  const size_type size(obj->robot()->configSize());
+  if (q_rhs.size() != size || input.size() != size) {
+    std::ostringstream os;
+    os << "Configurations of sizes " << q_rhs.size() << " and " << input.size()
+       << " should be of size " << size << ".";
+    throw std::invalid_argument(os.str());
+  }
   ConstraintSetPtr_t constraint(transition->obj->targetConstraint());
   value_type residualError(std::numeric_limits<value_type>::quiet_NaN());
   Configuration_t output(input);
