@@ -87,9 +87,13 @@ def explain_target(graph, transition, q_rhs, q_start, shooter):
     msg = f"{step.name()}: {n}/{len(starts)} random starts succeed"
     if n == 0:
         conflict = _conflicting_constraints(projector, graph.robot, q_rhs, starts)
-        if conflict:
-            return f"{msg}, cannot be satisfied together: {', '.join(conflict)}"
-        return f"{msg}, more iterations or a larger error threshold needed"
+        if not conflict:
+            return f"{msg}\nmore iterations or a larger error threshold needed"
+        msg += "\nconstraints that cannot be satisfied together:"
+        for c in conflict:
+            rhs = projector.solver().getRightHandSide(c).round(4).tolist()
+            msg += f"\n  {c.function().name()}, right hand side: {rhs}"
+        return msg
     model = graph.robot.model()
     # A joint locked on its bound is there in q_rhs too.
     on_bound = (q <= model.lowerPositionLimit) | (q >= model.upperPositionLimit)
@@ -99,7 +103,7 @@ def explain_target(graph, transition, q_rhs, q_start, shooter):
         for j in range(1, model.njoints)
         if on_bound[model.idx_qs[j] : model.idx_qs[j] + model.nqs[j]].any()
     ]
-    return f"{msg}, joints on a bound: {', '.join(joints) or 'none'}"
+    return f"{msg}\njoints on a bound: {', '.join(joints) or 'none'}"
 
 
 def _conflicting_constraints(projector, robot, q_rhs, starts):
@@ -121,4 +125,4 @@ def _conflicting_constraints(projector, robot, q_rhs, starts):
         rest = [d for d in constraints if d is not c]
         if not feasible(rest):
             constraints = rest
-    return [c.function().name() for c in constraints]
+    return constraints
