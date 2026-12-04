@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - [CI] Upload the pyhpp package with its stubs
 - [core] Fix the base class of CollisionPathValidationReport: reports of discretized path validations can be read
 - [manipulation] Bind Transition.targetConstraint
+- [constraints] Bind BySubstitution.getRightHandSide
 - [manipulation] Graph.generateTargetConfig raises on a configuration of wrong size
 - [tools] Add explain_target, to explain why generateTargetConfig fails
 

@@ -113,6 +113,15 @@ boost::python::tuple BySubstitution_describeError(BySubstitution& solver,
   return boost::python::make_tuple(result, satisfied);
 }
 
+vector_t BySubstitution_getRightHandSide(const BySubstitution& solver,
+                                         const ImplicitPtr_t& constraint) {
+  vector_t rhs(constraint->function().outputSize());
+  if (!solver.getRightHandSide(constraint, rhs))
+    throw std::invalid_argument(constraint->function().name() +
+                                " is not in the solver.");
+  return rhs;
+}
+
 void exposeBySubstitution() {
   enum_<HierarchicalIterative::Status>("SolverStatus")
       .value("ERROR_INCREASED", HierarchicalIterative::ERROR_INCREASED)
@@ -157,6 +166,8 @@ void exposeBySubstitution() {
            static_cast<vector_t (HierarchicalIterative::*)() const>(
                &HierarchicalIterative::rightHandSide),
            DOC_BS_RHS_GET)
+      .def("getRightHandSide", &BySubstitution_getRightHandSide,
+           "Return the right hand side of a constraint of the solver.")
       .add_property("errorThreshold",
                     static_cast<value_type (BySubstitution::*)() const>(
                         &BySubstitution::errorThreshold),
