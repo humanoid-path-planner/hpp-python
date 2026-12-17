@@ -45,6 +45,8 @@ namespace pyhpp {
 namespace core {
 
 using namespace boost::python;
+  typedef hpp::shared_ptr<hpp::core::ObstacleUserInterface> ObstacleUserInterfacePtr_t;
+typedef hpp::core::value_type value_type;
 
 namespace {
 
@@ -76,6 +78,15 @@ struct PVWrapper {
     hpp::core::ValidationReportPtr_t report;
     bool result = pv->obj->validate(q, report);
     return boost::python::make_tuple(result, report);
+  }
+
+  static void setSecurityMarginBetweenGeometries(PathValidation* pv, const std::string& body_a,
+    const std::string& body_b, value_type margin) {
+    //Dynamic cast into ObstacleUser
+     ObstacleUserInterfacePtr_t oui(HPP_DYNAMIC_PTR_CAST(
+      hpp::core::ObstacleUserInterface, pv->obj));
+    if (!oui) throw std::logic_error("PathValidation object is not of type ObstacleUserInterface.");
+    oui->setSecurityMarginBetweenBodies(body_a, body_b, margin);
   }
 };
 namespace pathValidation {
@@ -172,7 +183,8 @@ void exposePathValidation() {
       .def("validate", &PVWrapper::pyValidate,
            "Validate path; returns (valid, validPart, report).")
       .def("validateConfiguration", &PVWrapper::validateConfiguration,
-           "Validate a configuration; returns (valid, report).");
+           "Validate a configuration; returns (valid, report).")
+      .def("setSecurityMarginBetweenGeometries", &PVWrapper::setSecurityMarginBetweenGeometries);
 
   class_<pathValidation::NoValidation, bases<PathValidation>>(
       "NoValidation", "Create a path validation that accepts every path.",
