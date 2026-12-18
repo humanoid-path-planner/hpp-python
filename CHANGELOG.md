@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
-
+- [core] In pathValidation, raise and exception if wrapper wraps no object. - #213
 - [core] Bind PathValidation.setSecurityMarginBetweenBodies - note that PathValidation is dynamic cast into hpp::core::ObstacleUserInterface.
 - [core] Bind class configurationShooter::Gaussian.
 - [manipulation] Problem.pathValidation also sets the edge-validation factory
