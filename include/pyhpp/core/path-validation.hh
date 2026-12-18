@@ -42,19 +42,35 @@ struct PathValidation {
   hpp::core::value_type tolerance;
 
   PathValidation(const hpp::core::PathValidationPtr_t& obj)
-      : obj(obj), factory(), tolerance(0) {}
+      : obj(obj), factory(), tolerance(0) {
+    if (!obj) {
+      PyErr_SetString(PyExc_AttributeError,
+                      "No pyhpp.core.PathValidation object.");
+      boost::python::throw_error_already_set();
+    }
+  }
 
   PathValidation(const hpp::core::DevicePtr_t& robot,
                  const hpp::core::PathValidationBuilder_t& factory,
                  const hpp::core::value_type& tolerance)
-      : obj(factory(robot, tolerance)),
-        factory(factory),
-        tolerance(tolerance) {}
+      : obj(factory(robot, tolerance)), factory(factory), tolerance(tolerance) {
+    if (!obj) {
+      PyErr_SetString(PyExc_AttributeError,
+                      "No pyhpp.core.PathValidation object.");
+      boost::python::throw_error_already_set();
+    }
+  }
 
   PathValidation(const hpp::core::PathValidationPtr_t& obj,
                  const hpp::core::PathValidationBuilder_t& factory,
                  const hpp::core::value_type& tolerance)
-      : obj(obj), factory(factory), tolerance(tolerance) {}
+      : obj(obj), factory(factory), tolerance(tolerance) {
+    if (!obj) {
+      PyErr_SetString(PyExc_AttributeError,
+                      "No pyhpp.core.PathValidation object.");
+      boost::python::throw_error_already_set();
+    }
+  }
 };
 
 }  // namespace core
